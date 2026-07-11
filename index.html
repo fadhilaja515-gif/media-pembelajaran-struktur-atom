@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partikel Penyusun Atom — Proton, Neutron, Elektron</title>
+<meta name="description" content="Website interaktif untuk mempelajari proton, neutron, dan elektron: model atom yang bisa diubah langsung, data partikel, bukti sejarah, notasi atom, dan kuis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0B1220;
+    --void-raised: #141F33;
+    --paper: #E8DFCC;
+    --ink: #1B2028;
+    --text: #E3E6EC;
+    --text-muted: #8B93A6;
+    --proton: #C1442C;
+    --proton-soft: rgba(193,68,44,0.15);
+    --neutron: #8A93A6;
+    --electron: #3E8FC4;
+    --electron-soft: rgba(62,143,196,0.15);
+    --amber: #D9A441;
+    --amber-soft: rgba(217,164,65,0.15);
+    --border: rgba(227,230,236,0.12);
+    --radius-sm: 4px;
+    --radius-md: 10px;
+    --radius-lg: 18px;
+    --font-display: 'IBM Plex Mono', monospace;
+    --font-body: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    background:var(--void);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3 { font-family:var(--font-display); font-weight:700; line-height:1.15; }
+  a { color:inherit; text-decoration:none; }
+  button { font-family:var(--font-body); cursor:pointer; }
+
+  :focus-visible { outline:2px solid var(--amber); outline-offset:2px; }
+
+  .eyebrow {
+    font-family:var(--font-display);
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:0.75rem;
+  }
+
+  .section-inner { max-width:1000px; margin:0 auto; padding:0 1.25rem; }
+  .section-data, .section-evidence, .section-notation, .section-quiz { padding:4.5rem 0; }
+  .section-heading { font-size:clamp(1.6rem,4vw,2.2rem); margin-bottom:0.9rem; }
+  .section-lead { color:var(--text-muted); max-width:640px; margin-bottom:2.5rem; font-size:1rem; }
+
+  /* NAV */
+  .nav {
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,18,32,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner {
+    max-width:1000px; margin:0 auto; padding:0.9rem 1.25rem;
+    display:flex; align-items:center; gap:1.5rem;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .nav-inner::-webkit-scrollbar { display:none; }
+  .nav-brand {
+    font-family:var(--font-display); font-weight:600; font-size:0.85rem;
+    letter-spacing:0.05em; white-space:nowrap; color:var(--text);
+  }
+  .nav-links { display:flex; gap:1.25rem; white-space:nowrap; }
+  .nav-links a { font-size:0.85rem; color:var(--text-muted); transition:color 0.2s; }
+  .nav-links a:hover { color:var(--electron); }
+
+  /* HERO */
+  .hero { padding:3.5rem 0 4rem; }
+  .hero-inner { max-width:760px; margin:0 auto; padding:0 1.25rem; }
+  .hero-headline { font-size:clamp(1.9rem,6vw,3.2rem); margin-bottom:1.25rem; letter-spacing:-0.01em; }
+  .hero-sub { color:var(--text-muted); font-size:1.05rem; max-width:520px; margin-bottom:2.5rem; }
+
+  .fade-up { opacity:0; animation:fadeUp 0.7s ease-out forwards; }
+  .fade-1 { animation-delay:0s; }
+  .fade-2 { animation-delay:0.12s; }
+  .fade-3 { animation-delay:0.24s; }
+  .fade-4 { animation-delay:0.36s; }
+  @keyframes fadeUp { from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+
+  /* BUILDER */
+  .builder { display:flex; flex-direction:column; gap:1.5rem; }
+  .builder-stage {
+    background:var(--void-raised); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:1.5rem; display:flex; align-items:center; justify-content:center;
+  }
+  .atom-visual { position:relative; width:min(80vw,320px); height:min(80vw,320px); }
+  #nucleus, #shells { position:absolute; inset:0; }
+
+  .nucleon { position:absolute; border-radius:50%; transform:translate(-50%,-50%); }
+  .nucleon.proton { background:radial-gradient(circle at 35% 32%, #e8836f, var(--proton)); box-shadow:0 0 8px rgba(193,68,44,0.5); }
+  .nucleon.neutron { background:radial-gradient(circle at 35% 32%, #c3c9d4, var(--neutron)); box-shadow:0 0 6px rgba(138,147,166,0.4); }
+
+  .shell-ring {
+    position:absolute; top:50%; left:50%;
+    border:1px dashed rgba(227,230,236,0.18);
+    border-radius:50%; transform:translate(-50%,-50%);
+  }
+  .shell-electrons { position:absolute; top:50%; left:50%; width:0; height:0; animation:spin linear infinite; }
+  .electron {
+    position:absolute; top:0; left:0; width:11px; height:11px;
+    margin:-5.5px 0 0 -5.5px; border-radius:50%;
+    background:var(--electron); box-shadow:0 0 9px rgba(62,143,196,0.7);
+  }
+  @keyframes spin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+  .builder-panel { background:var(--void-raised); border:1px solid var(--border); border-radius:var(--radius-lg); padding:1.5rem; }
+  .controls { display:flex; flex-direction:column; gap:1rem; margin-bottom:1.5rem; }
+  .control-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .control-label { display:flex; align-items:center; gap:0.5rem; font-size:0.92rem; }
+  .dot { width:10px; height:10px; border-radius:50%; display:inline-block; flex-shrink:0; }
+  .dot-proton { background:var(--proton); }
+  .dot-neutron { background:var(--neutron); }
+  .dot-electron { background:var(--electron); }
+  .control-buttons { display:flex; align-items:center; gap:0.7rem; }
+  .control-btn {
+    width:34px; height:34px; border-radius:50%;
+    border:1px solid var(--border); background:transparent; color:var(--text);
+    font-size:1.1rem; line-height:1; display:flex; align-items:center; justify-content:center;
+    transition:background 0.2s, border-color 0.2s;
+  }
+  .control-btn:hover:not(:disabled) { background:rgba(227,230,236,0.08); border-color:var(--electron); }
+  .control-btn:disabled { opacity:0.3; cursor:not-allowed; }
+  .control-count { font-family:var(--font-display); font-size:1.1rem; min-width:1.6rem; text-align:center; }
+
+  .readout { border-top:1px solid var(--border); padding-top:1.25rem; }
+  .readout-main { display:flex; align-items:baseline; gap:0.7rem; margin-bottom:0.75rem; flex-wrap:wrap; }
+  .readout-element-name { font-family:var(--font-display); font-size:1.3rem; font-weight:600; }
+  .readout-symbol { font-family:var(--font-display); font-size:1.3rem; color:var(--amber); font-weight:700; }
+
+  .notation-display { display:inline-flex; align-items:center; gap:1px; font-family:var(--font-display); margin-bottom:1rem; }
+  .notation-stack { display:flex; flex-direction:column; font-size:0.6em; line-height:1.05; font-weight:600; }
+  .notation-symbol { font-size:1.5em; font-weight:700; margin-left:2px; }
+
+  .readout-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; }
+  .readout-item { display:flex; flex-direction:column; gap:0.2rem; }
+  .readout-item-wide { grid-column:1 / -1; }
+  .readout-item-label { font-size:0.78rem; color:var(--text-muted); }
+  .readout-item-value { font-family:var(--font-display); font-size:1.05rem; }
+
+  @media (min-width:860px) {
+    .builder { flex-direction:row; align-items:stretch; }
+    .builder-stage, .builder-panel { flex:1; }
+  }
+
+  /* DATA CARDS */
+  .particle-cards { display:grid; grid-template-columns:1fr; gap:1.1rem; margin-bottom:2.25rem; }
+  @media (min-width:768px) { .particle-cards { grid-template-columns:repeat(3,1fr); } }
+  .particle-card { background:var(--paper); color:var(--ink); border-radius:var(--radius-md); padding:1.4rem; }
+  .particle-card-head { display:flex; align-items:baseline; gap:0.6rem; margin-bottom:1rem; }
+  .particle-card-symbol { font-family:var(--font-display); font-size:1.6rem; font-weight:700; }
+  .particle-card-name { font-family:var(--font-display); font-size:0.95rem; font-weight:600; }
+  .particle-card-row {
+    display:flex; justify-content:space-between; gap:0.75rem;
+    padding:0.55rem 0; border-top:1px dashed rgba(27,32,40,0.18); font-size:0.86rem;
+  }
+  .particle-card-row:first-of-type { border-top:none; }
+  .particle-card-row span:first-child { color:rgba(27,32,40,0.6); }
+  .particle-card-row span:last-child { font-family:var(--font-display); font-weight:500; text-align:right; }
+
+  .table-wrap { overflow-x:auto; }
+  .comparison-table { width:100%; border-collapse:collapse; min-width:520px; }
+  .comparison-table th, .comparison-table td { text-align:left; padding:0.75rem 1rem; border-bottom:1px solid var(--border); font-size:0.88rem; }
+  .comparison-table th { font-family:var(--font-display); color:var(--text-muted); font-weight:500; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; }
+
+  /* EVIDENCE */
+  .evidence-list { display:flex; flex-direction:column; gap:2rem; }
+  .evidence-item { display:grid; grid-template-columns:auto 1fr; gap:1.5rem; }
+  .evidence-year { font-family:var(--font-display); font-size:1.3rem; font-weight:700; color:var(--amber); white-space:nowrap; }
+  .evidence-body h3 { font-size:1.05rem; margin-bottom:0.4rem; }
+  .evidence-body p { color:var(--text-muted); font-size:0.92rem; }
+
+  /* NOTATION */
+  .formula-grid { display:grid; grid-template-columns:1fr; gap:1.1rem; margin-bottom:2.5rem; }
+  @media (min-width:768px) { .formula-grid { grid-template-columns:1fr 1fr; } }
+  .formula-box { background:var(--void-raised); border:1px solid var(--border); border-radius:var(--radius-md); padding:1.4rem; }
+  .formula-letter { font-family:var(--font-display); font-size:2.2rem; font-weight:700; color:var(--electron); display:block; margin-bottom:0.3rem; }
+  .formula-name { font-weight:600; display:block; margin-bottom:0.6rem; }
+  .formula-box p { color:var(--text-muted); font-size:0.9rem; }
+
+  .notation-showcase { text-align:center; padding:2rem 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin-bottom:2rem; }
+  .notation-display-large { font-size:2.5rem; }
+  .notation-caption { color:var(--text-muted); font-size:0.85rem; margin-top:1rem; }
+  .section-note { color:var(--text-muted); font-size:0.95rem; }
+  .section-note strong { color:var(--text); }
+
+  /* QUIZ */
+  .quiz-card { background:var(--void-raised); border:1px solid var(--border); border-radius:var(--radius-lg); padding:1.75rem; max-width:600px; margin:0 auto; }
+  .quiz-progress { font-family:var(--font-display); font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem; }
+  .quiz-question { font-size:1.1rem; margin-bottom:1.3rem; font-weight:500; }
+  .quiz-options { display:flex; flex-direction:column; gap:0.65rem; margin-bottom:1.1rem; }
+  .quiz-option-btn {
+    text-align:left; padding:0.8rem 1rem; border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:transparent; color:var(--text); font-size:0.95rem; transition:border-color 0.2s, background 0.2s;
+  }
+  .quiz-option-btn:hover:not(:disabled) { border-color:var(--electron); }
+  .quiz-option-btn:disabled { cursor:default; }
+  .quiz-option-btn.correct { border-color:var(--amber); background:var(--amber-soft); }
+  .quiz-option-btn.incorrect { border-color:var(--proton); background:var(--proton-soft); }
+  .quiz-feedback { font-size:0.9rem; min-height:1.4rem; margin-bottom:1rem; }
+  .quiz-feedback.is-correct { color:var(--amber); }
+  .quiz-feedback.is-incorrect { color:var(--proton); }
+  .quiz-next-btn {
+    background:var(--electron); color:var(--void); border:none; border-radius:var(--radius-sm);
+    padding:0.75rem 1.4rem; font-weight:600; font-size:0.92rem;
+  }
+  .quiz-next-btn:disabled { opacity:0.35; cursor:not-allowed; }
+  .quiz-score-label { color:var(--text-muted); font-size:0.85rem; margin-bottom:0.3rem; }
+  .quiz-score { font-family:var(--font-display); font-size:2.4rem; font-weight:700; color:var(--amber); margin-bottom:0.8rem; }
+  .quiz-message { color:var(--text-muted); margin-bottom:1.3rem; }
+
+  .footer { text-align:center; padding:2.5rem 1.25rem; color:var(--text-muted); font-size:0.85rem; border-top:1px solid var(--border); }
+
+  @media (prefers-reduced-motion:reduce) {
+    .fade-up { animation:none; opacity:1; transform:none; }
+    .shell-electrons { animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">⚛ PARTIKEL ATOM</span>
+    <div class="nav-links">
+      <a href="#model">Model</a>
+      <a href="#data">Data Partikel</a>
+      <a href="#bukti">Bukti Sejarah</a>
+      <a href="#notasi">Notasi</a>
+      <a href="#kuis">Kuis</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="model">
+  <div class="hero-inner">
+    <p class="eyebrow fade-up fade-1">MODEL ATOM · INTERAKTIF</p>
+    <h1 class="hero-headline fade-up fade-2">Ubah jumlah partikelnya,<br>ubah identitas atomnya.</h1>
+    <p class="hero-sub fade-up fade-3">Sebuah atom hanya kumpulan proton, neutron, dan elektron dalam jumlah tertentu. Atur jumlahnya di bawah, lalu lihat sendiri unsur apa yang terbentuk.</p>
+
+    <div class="builder fade-up fade-4">
+      <div class="builder-stage" aria-hidden="true">
+        <div class="atom-visual" id="atom-visual">
+          <div id="shells"></div>
+          <div id="nucleus"></div>
+        </div>
+      </div>
+
+      <div class="builder-panel">
+        <div class="controls">
+          <div class="control-row">
+            <span class="control-label"><span class="dot dot-proton"></span>Proton (p⁺)</span>
+            <div class="control-buttons">
+              <button class="control-btn" id="btn-proton-minus" onclick="changeParticle('proton',-1)" aria-label="Kurangi proton">−</button>
+              <span class="control-count" id="proton-count">6</span>
+              <button class="control-btn" id="btn-proton-plus" onclick="changeParticle('proton',1)" aria-label="Tambah proton">+</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label"><span class="dot dot-neutron"></span>Neutron (n⁰)</span>
+            <div class="control-buttons">
+              <button class="control-btn" id="btn-neutron-minus" onclick="changeParticle('neutron',-1)" aria-label="Kurangi neutron">−</button>
+              <span class="control-count" id="neutron-count">6</span>
+              <button class="control-btn" id="btn-neutron-plus" onclick="changeParticle('neutron',1)" aria-label="Tambah neutron">+</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-label"><span class="dot dot-electron"></span>Elektron (e⁻)</span>
+            <div class="control-buttons">
+              <button class="control-btn" id="btn-electron-minus" onclick="changeParticle('electron',-1)" aria-label="Kurangi elektron">−</button>
+              <span class="control-count" id="electron-count">6</span>
+              <button class="control-btn" id="btn-electron-plus" onclick="changeParticle('electron',1)" aria-label="Tambah elektron">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div class="readout-main">
+            <span class="readout-element-name" id="info-element-name">Karbon</span>
+            <span class="readout-symbol" id="info-symbol">C</span>
+          </div>
+          <div class="notation-display">
+            <span class="notation-stack">
+              <span id="notation-mass">12</span>
+              <span id="notation-atomic">6</span>
+            </span>
+            <span class="notation-symbol" id="notation-symbol">C</span>
+          </div>
+          <div class="readout-grid">
+            <div class="readout-item">
+              <span class="readout-item-label">Nomor atom (Z)</span>
+              <span class="readout-item-value" id="info-z">6</span>
+            </div>
+            <div class="readout-item">
+              <span class="readout-item-label">Nomor massa (A)</span>
+              <span class="readout-item-value" id="info-a">12</span>
+            </div>
+            <div class="readout-item readout-item-wide">
+              <span class="readout-item-label">Muatan</span>
+              <span class="readout-item-value" id="info-charge">Netral</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section-data" id="data">
+  <div class="section-inner">
+    <p class="eyebrow">BERKAS DATA</p>
+    <h2 class="section-heading">Berkas data partikel</h2>
+    <p class="section-lead">Tiga partikel ini menyusun setiap atom yang pernah ditemukan, dari hidrogen paling ringan sampai unsur paling berat di tabel periodik.</p>
+
+    <div class="particle-cards">
+      <article class="particle-card">
+        <div class="particle-card-head">
+          <span class="particle-card-symbol" style="color:var(--proton)">p⁺</span>
+          <span class="particle-card-name">Proton</span>
+        </div>
+        <div class="particle-card-row"><span>Muatan</span><span>+1</span></div>
+        <div class="particle-card-row"><span>Massa relatif</span><span>1 sma</span></div>
+        <div class="particle-card-row"><span>Massa sesungguhnya</span><span>1,673 × 10⁻²⁷ kg</span></div>
+        <div class="particle-card-row"><span>Lokasi</span><span>Inti atom</span></div>
+        <div class="particle-card-row"><span>Ditemukan oleh</span><span>Rutherford, 1911</span></div>
+      </article>
+
+      <article class="particle-card">
+        <div class="particle-card-head">
+          <span class="particle-card-symbol" style="color:var(--neutron)">n⁰</span>
+          <span class="particle-card-name">Neutron</span>
+        </div>
+        <div class="particle-card-row"><span>Muatan</span><span>0 (netral)</span></div>
+        <div class="particle-card-row"><span>Massa relatif</span><span>1 sma</span></div>
+        <div class="particle-card-row"><span>Massa sesungguhnya</span><span>1,675 × 10⁻²⁷ kg</span></div>
+        <div class="particle-card-row"><span>Lokasi</span><span>Inti atom</span></div>
+        <div class="particle-card-row"><span>Ditemukan oleh</span><span>Chadwick, 1932</span></div>
+      </article>
+
+      <article class="particle-card">
+        <div class="particle-card-head">
+          <span class="particle-card-symbol" style="color:var(--electron)">e⁻</span>
+          <span class="particle-card-name">Elektron</span>
+        </div>
+        <div class="particle-card-row"><span>Muatan</span><span>−1</span></div>
+        <div class="particle-card-row"><span>Massa relatif</span><span>1/1836 sma</span></div>
+        <div class="particle-card-row"><span>Massa sesungguhnya</span><span>9,109 × 10⁻³¹ kg</span></div>
+        <div class="particle-card-row"><span>Lokasi</span><span>Kulit atom (mengelilingi inti)</span></div>
+        <div class="particle-card-row"><span>Ditemukan oleh</span><span>Thomson, 1897</span></div>
+      </article>
+    </div>
+
+    <div class="table-wrap">
+      <table class="comparison-table">
+        <thead>
+          <tr><th>Partikel</th><th>Lambang</th><th>Muatan</th><th>Massa relatif</th><th>Lokasi</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Proton</td><td>p⁺</td><td>+1</td><td>1 sma</td><td>Inti atom</td></tr>
+          <tr><td>Neutron</td><td>n⁰</td><td>0</td><td>1 sma</td><td>Inti atom</td></tr>
+          <tr><td>Elektron</td><td>e⁻</td><td>−1</td><td>1/1836 sma</td><td>Kulit atom</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section-evidence" id="bukti">
+  <div class="section-inner">
+    <p class="eyebrow">BUKTI SEJARAH</p>
+    <h2 class="section-heading">Bagaimana kita tahu partikel ini ada?</h2>
+    <p class="section-lead">Tidak ada yang pernah melihat proton langsung dengan mata. Semua kita ketahui dari tiga percobaan yang mengubah cara pandang manusia terhadap atom.</p>
+
+    <div class="evidence-list">
+      <div class="evidence-item">
+        <span class="evidence-year">1897</span>
+        <div class="evidence-body">
+          <h3>Thomson menemukan elektron</h3>
+          <p>Lewat percobaan tabung sinar katode, J.J. Thomson menunjukkan bahwa sinar tersebut adalah partikel bermuatan negatif yang jauh lebih ringan daripada atom hidrogen. Untuk pertama kalinya, atom terbukti bukan bola pejal yang tidak terbagi.</p>
+        </div>
+      </div>
+      <div class="evidence-item">
+        <span class="evidence-year">1911</span>
+        <div class="evidence-body">
+          <h3>Rutherford menemukan inti atom</h3>
+          <p>Dalam percobaan hamburan sinar alfa pada lempeng emas tipis, sebagian kecil sinar dipantulkan balik. Rutherford menyimpulkan bahwa muatan positif atom terpusat pada inti yang sangat kecil dan padat — yang kemudian dikenal sebagai lokasi proton.</p>
+        </div>
+      </div>
+      <div class="evidence-item">
+        <span class="evidence-year">1932</span>
+        <div class="evidence-body">
+          <h3>Chadwick menemukan neutron</h3>
+          <p>Massa inti atom ternyata lebih besar daripada yang bisa dijelaskan hanya lewat jumlah protonnya. James Chadwick membuktikan keberadaan partikel netral di dalam inti yang menyumbang massa tanpa menambah muatan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-notation" id="notasi">
+  <div class="section-inner">
+    <p class="eyebrow">NOTASI</p>
+    <h2 class="section-heading">Menulis identitas sebuah atom</h2>
+    <p class="section-lead">Ahli kimia meringkas seluruh identitas sebuah atom hanya dengan dua angka dan satu simbol.</p>
+
+    <div class="formula-grid">
+      <div class="formula-box">
+        <span class="formula-letter">Z</span>
+        <span class="formula-name">Nomor atom</span>
+        <p>Jumlah proton di dalam inti. Angka inilah yang menentukan atom itu unsur apa — dan pada atom netral, jumlah ini juga sama dengan jumlah elektronnya.</p>
+      </div>
+      <div class="formula-box">
+        <span class="formula-letter">A</span>
+        <span class="formula-name">Nomor massa</span>
+        <p>Jumlah proton ditambah neutron di dalam inti. Karena elektron nyaris tidak bermassa, angka inilah yang mendekati massa total sebuah atom.</p>
+      </div>
+    </div>
+
+    <div class="notation-showcase">
+      <div class="notation-display notation-display-large">
+        <span class="notation-stack">
+          <span>A</span>
+          <span>Z</span>
+        </span>
+        <span class="notation-symbol">X</span>
+      </div>
+      <p class="notation-caption">A di atas, Z di bawah, di sisi kiri lambang unsur X.</p>
+    </div>
+
+    <p class="section-note">Dua atom dari unsur yang sama akan selalu memiliki Z yang sama persis. Tapi jumlah neutronnya bisa berbeda — atom-atom seperti ini disebut <strong>isotop</strong>.</p>
+  </div>
+</section>
+
+<section class="section-quiz" id="kuis">
+  <div class="section-inner">
+    <p class="eyebrow">UJI PEMAHAMAN</p>
+    <h2 class="section-heading">Uji pemahamanmu</h2>
+
+    <div class="quiz-card">
+      <div id="quiz-active">
+        <div class="quiz-progress">Soal <span id="quiz-current">1</span> dari <span id="quiz-total">7</span></div>
+        <p class="quiz-question" id="quiz-question-text"></p>
+        <div class="quiz-options" id="quiz-options"></div>
+        <p class="quiz-feedback" id="quiz-feedback"></p>
+        <button class="quiz-next-btn" id="quiz-next" onclick="nextQuestion()" disabled>Soal berikutnya</button>
+      </div>
+      <div id="quiz-final" style="display:none;">
+        <p class="quiz-score-label">Skor akhir</p>
+        <p class="quiz-score" id="quiz-score"></p>
+        <p class="quiz-message" id="quiz-message"></p>
+        <button class="quiz-next-btn" onclick="startQuiz()">Ulangi kuis</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>Dibuat untuk pembelajaran kimia · Bab partikel penyusun atom</p>
+</footer>
+
+<script>
+  var elementData = [
+    {Z:1,symbol:'H',name:'Hidrogen'},
+    {Z:2,symbol:'He',name:'Helium'},
+    {Z:3,symbol:'Li',name:'Litium'},
+    {Z:4,symbol:'Be',name:'Berilium'},
+    {Z:5,symbol:'B',name:'Boron'},
+    {Z:6,symbol:'C',name:'Karbon'},
+    {Z:7,symbol:'N',name:'Nitrogen'},
+    {Z:8,symbol:'O',name:'Oksigen'},
+    {Z:9,symbol:'F',name:'Fluorin'},
+    {Z:10,symbol:'Ne',name:'Neon'},
+    {Z:11,symbol:'Na',name:'Natrium'},
+    {Z:12,symbol:'Mg',name:'Magnesium'},
+    {Z:13,symbol:'Al',name:'Aluminium'},
+    {Z:14,symbol:'Si',name:'Silikon'},
+    {Z:15,symbol:'P',name:'Fosforus'},
+    {Z:16,symbol:'S',name:'Belerang'},
+    {Z:17,symbol:'Cl',name:'Klorin'},
+    {Z:18,symbol:'Ar',name:'Argon'},
+    {Z:19,symbol:'K',name:'Kalium'},
+    {Z:20,symbol:'Ca',name:'Kalsium'}
+  ];
+
+  var atomState = { protons:6, neutrons:6, electrons:6 };
+
+  function clamp(val,min,max){ return Math.max(min,Math.min(max,val)); }
+
+  function changeParticle(type,delta){
+    if(type==='proton') atomState.protons = clamp(atomState.protons+delta,1,20);
+    if(type==='neutron') atomState.neutrons = clamp(atomState.neutrons+delta,0,30);
+    if(type==='electron') atomState.electrons = clamp(atomState.electrons+delta,0,20);
+    renderAtom();
+  }
+
+  function getShellDistribution(n){
+    var capacities=[2,8,8,8,8,8];
+    var shells=[];
+    var remaining=n;
+    for(var i=0;i<capacities.length;i++){
+      if(remaining<=0) break;
+      var inShell=Math.min(capacities[i],remaining);
+      shells.push(inShell);
+      remaining-=inShell;
+    }
+    return shells;
+  }
+
+  function shuffleInterleave(protons,neutrons){
+    var result=[];
+    var i=0,j=0;
+    while(i<protons || j<neutrons){
+      if(i<protons){ result.push('proton'); i++; }
+      if(j<neutrons){ result.push('neutron'); j++; }
+    }
+    return result;
+  }
+
+  function renderNucleus(){
+    var nucleusEl=document.getElementById('nucleus');
+    nucleusEl.innerHTML='';
+    var container=document.getElementById('atom-visual');
+    var size=Math.min(container.clientWidth,container.clientHeight);
+    var nucleusRadius=size*0.12;
+    var nucleons=shuffleInterleave(atomState.protons,atomState.neutrons);
+    var total=nucleons.length;
+    var nucleonSize=clamp(16-total*0.2,7,16);
+    var goldenAngle=137.5*(Math.PI/180);
+    for(var i=0;i<total;i++){
+      var r = total>1 ? nucleusRadius*Math.sqrt((i+0.5)/total) : 0;
+      var theta=i*goldenAngle;
+      var x=r*Math.cos(theta);
+      var y=r*Math.sin(theta);
+      var dot=document.createElement('div');
+      dot.className='nucleon '+nucleons[i];
+      dot.style.width=nucleonSize+'px';
+      dot.style.height=nucleonSize+'px';
+      dot.style.left='calc(50% + '+x+'px)';
+      dot.style.top='calc(50% + '+y+'px)';
+      nucleusEl.appendChild(dot);
+    }
+  }
+
+  function renderShells(){
+    var shellsEl=document.getElementById('shells');
+    shellsEl.innerHTML='';
+    var container=document.getElementById('atom-visual');
+    var size=Math.min(container.clientWidth,container.clientHeight);
+    var shells=getShellDistribution(atomState.electrons);
+    var nucleusRadius=size*0.12;
+    var maxRadius=size*0.47;
+    var innerStart=nucleusRadius*1.7;
+    var step = shells.length>0 ? (maxRadius-innerStart)/shells.length : 0;
+
+    for(var idx=0; idx<shells.length; idx++){
+      var count=shells[idx];
+      var radius=innerStart+step*(idx+1);
+
+      var ring=document.createElement('div');
+      ring.className='shell-ring';
+      ring.style.width=(radius*2)+'px';
+      ring.style.height=(radius*2)+'px';
+      shellsEl.appendChild(ring);
+
+      var group=document.createElement('div');
+      group.className='shell-electrons';
+      var duration=(7+idx*3.5).toFixed(1);
+      group.style.animationDuration=duration+'s';
+      group.style.animationDirection = idx%2===0 ? 'normal' : 'reverse';
+
+      for(var i=0;i<count;i++){
+        var angle=(360/count)*i;
+        var e=document.createElement('div');
+        e.className='electron';
+        e.style.transform='rotate('+angle+'deg) translateX('+radius+'px)';
+        group.appendChild(e);
+      }
+      shellsEl.appendChild(group);
+    }
+  }
+
+  function renderReadout(){
+    var protons=atomState.protons, neutrons=atomState.neutrons, electrons=atomState.electrons;
+    var element=null;
+    for(var i=0;i<elementData.length;i++){ if(elementData[i].Z===protons){ element=elementData[i]; break; } }
+    var massNumber=protons+neutrons;
+    var charge=protons-electrons;
+
+    document.getElementById('proton-count').textContent=protons;
+    document.getElementById('neutron-count').textContent=neutrons;
+    document.getElementById('electron-count').textContent=electrons;
+
+    document.getElementById('info-element-name').textContent=element?element.name:'Belum dikenali';
+    document.getElementById('info-symbol').textContent=element?element.symbol:'?';
+    document.getElementById('info-z').textContent=protons;
+    document.getElementById('info-a').textContent=massNumber;
+
+    var chargeLabel;
+    if(charge===0) chargeLabel='Netral';
+    else if(charge>0) chargeLabel='Kation (+'+charge+')';
+    else chargeLabel='Anion ('+charge+')';
+    document.getElementById('info-charge').textContent=chargeLabel;
+
+    document.getElementById('notation-mass').textContent=massNumber;
+    document.getElementById('notation-atomic').textContent=protons;
+    document.getElementById('notation-symbol').textContent=element?element.symbol:'?';
+
+    document.getElementById('btn-proton-minus').disabled = protons<=1;
+    document.getElementById('btn-proton-plus').disabled = protons>=20;
+    document.getElementById('btn-neutron-minus').disabled = neutrons<=0;
+    document.getElementById('btn-neutron-plus').disabled = neutrons>=30;
+    document.getElementById('btn-electron-minus').disabled = electrons<=0;
+    document.getElementById('btn-electron-plus').disabled = electrons>=20;
+  }
+
+  function renderAtom(){
+    renderNucleus();
+    renderShells();
+    renderReadout();
+  }
+
+  var resizeTimer;
+  window.addEventListener('resize',function(){
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(renderAtom,150);
+  });
+
+  renderAtom();
+
+  /* QUIZ */
+  var quizQuestions=[
+    {
+      question:'Partikel penyusun atom yang bermuatan positif adalah…',
+      options:['Proton','Neutron','Elektron','Ion'],
+      correct:0,
+      explanation:'Proton bermuatan +1 dan berada di dalam inti atom bersama neutron.'
+    },
+    {
+      question:'Partikel manakah yang tidak memiliki muatan listrik?',
+      options:['Proton','Neutron','Elektron','Foton'],
+      correct:1,
+      explanation:'Neutron bermuatan netral (0), tapi tetap menyumbang massa pada inti atom.'
+    },
+    {
+      question:'Di manakah letak elektron dalam sebuah atom?',
+      options:['Di dalam inti atom','Mengelilingi inti, pada kulit atom','Menyatu dengan proton','Di luar batas atom'],
+      correct:1,
+      explanation:'Elektron bergerak mengelilingi inti pada lintasan yang disebut kulit atom.'
+    },
+    {
+      question:'Partikel penyusun atom dengan massa paling kecil adalah…',
+      options:['Proton','Neutron','Elektron','Ketiganya sama besar'],
+      correct:2,
+      explanation:'Massa elektron hanya sekitar 1/1836 kali massa proton, sehingga sering dianggap nyaris tidak bermassa.'
+    },
+    {
+      question:'Nomor atom (Z) suatu unsur menyatakan jumlah…',
+      options:['Neutron dalam inti','Proton dalam inti','Proton ditambah neutron','Elektron pada kulit terluar'],
+      correct:1,
+      explanation:'Nomor atom (Z) sama dengan jumlah proton, dan angka inilah yang menentukan identitas suatu unsur.'
+    },
+    {
+      question:'Sebuah atom netral memiliki 12 proton. Berapa jumlah elektronnya?',
+      options:['6','12','24','0'],
+      correct:1,
+      explanation:'Pada atom netral, jumlah elektron selalu sama dengan jumlah proton agar muatan totalnya nol.'
+    },
+    {
+      question:'Jika sebuah atom kehilangan satu elektron, atom itu akan menjadi…',
+      options:['Anion bermuatan −1','Kation bermuatan +1','Tetap netral','Isotop baru'],
+      correct:1,
+      explanation:'Kehilangan elektron membuat jumlah proton lebih banyak daripada elektron, sehingga atom bermuatan positif (kation).'
+    }
+  ];
+
+  var quizIndex=0;
+  var quizScore=0;
+  var quizAnswered=false;
+
+  function startQuiz(){
+    quizIndex=0;
+    quizScore=0;
+    document.getElementById('quiz-total').textContent=quizQuestions.length;
+    document.getElementById('quiz-final').style.display='none';
+    document.getElementById('quiz-active').style.display='block';
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion(){
+    quizAnswered=false;
+    var q=quizQuestions[quizIndex];
+    document.getElementById('quiz-current').textContent=quizIndex+1;
+    document.getElementById('quiz-question-text').textContent=q.question;
+
+    var optionsEl=document.getElementById('quiz-options');
+    optionsEl.innerHTML='';
+    for(var i=0;i<q.options.length;i++){
+      (function(idx){
+        var btn=document.createElement('button');
+        btn.className='quiz-option-btn';
+        btn.textContent=q.options[idx];
+        btn.onclick=function(){ selectQuizAnswer(idx); };
+        optionsEl.appendChild(btn);
+      })(i);
+    }
+
+    var feedbackEl=document.getElementById('quiz-feedback');
+    feedbackEl.textContent='';
+    feedbackEl.className='quiz-feedback';
+
+    var nextBtn=document.getElementById('quiz-next');
+    nextBtn.disabled=true;
+    nextBtn.textContent = quizIndex===quizQuestions.length-1 ? 'Lihat skor' : 'Soal berikutnya';
+  }
+
+  function selectQuizAnswer(selectedIndex){
+    if(quizAnswered) return;
+    quizAnswered=true;
+    var q=quizQuestions[quizIndex];
+    var buttons=document.querySelectorAll('#quiz-options .quiz-option-btn');
+    for(var i=0;i<buttons.length;i++){
+      buttons[i].disabled=true;
+      if(i===q.correct) buttons[i].classList.add('correct');
+      else if(i===selectedIndex) buttons[i].classList.add('incorrect');
+    }
+
+    var feedbackEl=document.getElementById('quiz-feedback');
+    if(selectedIndex===q.correct){
+      quizScore++;
+      feedbackEl.textContent='Benar. '+q.explanation;
+      feedbackEl.classList.add('is-correct');
+    } else {
+      feedbackEl.textContent='Belum tepat. '+q.explanation;
+      feedbackEl.classList.add('is-incorrect');
+    }
+    document.getElementById('quiz-next').disabled=false;
+  }
+
+  function nextQuestion(){
+    if(quizIndex<quizQuestions.length-1){
+      quizIndex++;
+      renderQuizQuestion();
+    } else {
+      showQuizResult();
+    }
+  }
+
+  function showQuizResult(){
+    document.getElementById('quiz-active').style.display='none';
+    document.getElementById('quiz-final').style.display='block';
+    document.getElementById('quiz-score').textContent=quizScore+' / '+quizQuestions.length;
+
+    var pct=quizScore/quizQuestions.length;
+    var message;
+    if(pct===1) message='Sempurna. Pemahamanmu tentang proton, neutron, dan elektron sudah sangat kuat.';
+    else if(pct>=0.7) message='Bagus. Coba tinjau kembali penjelasan pada soal yang belum tepat.';
+    else message='Pelajari kembali bagian di atas, lalu coba lagi.';
+    document.getElementById('quiz-message').textContent=message;
+  }
+
+  startQuiz();
+</script>
+</body>
+</html>
